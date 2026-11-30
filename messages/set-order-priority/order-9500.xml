@@ -1,0 +1,10 @@
+<Order>
+  <OrderId>T-9500</OrderId>
+  <OrderDate>2026-11-02</OrderDate>
+  <Customer>
+    <CustomerId>T-100</CustomerId>
+    <Name>Test Customer</Name>
+    <Email>test@kestrel.example</Email>
+  </Customer>
+  <Amount currency="EUR">9500.00</Amount>
+</Order>

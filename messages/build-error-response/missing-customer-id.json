@@ -1,0 +1,4 @@
+{
+  "headers": {"X-Correlation-ID": "c-1001"},
+  "exception": {"kind": "validation", "message": "customerId missing"}
+}

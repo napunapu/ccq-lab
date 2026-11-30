@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stands for a client's real export in the course's labs. Every value
+     is made up, but treat the folder as if it were real: Claude Code's
+     settings deny reading it. -->
+<Orders>
+  <Order>
+    <OrderId>KW-20481</OrderId>
+    <OrderDate>2026-10-14</OrderDate>
+    <Customer>
+      <CustomerId>K-30117</CustomerId>
+      <Name>Aino Lehtokoski</Name>
+      <Email>aino.lehtokoski@client-mail.example</Email>
+      <Phone>+358 50 555 0147</Phone>
+    </Customer>
+    <Amount currency="EUR">12840.00</Amount>
+    <Payment>
+      <Method>invoice</Method>
+      <Iban>FI21 1234 5600 0007 85</Iban>
+    </Payment>
+  </Order>
+  <Order>
+    <OrderId>KW-20502</OrderId>
+    <OrderDate>2026-10-16</OrderDate>
+    <Customer>
+      <CustomerId>K-30117</CustomerId>
+      <Name>Aino Lehtokoski</Name>
+      <Email>aino.lehtokoski@client-mail.example</Email>
+    </Customer>
+    <Amount currency="EUR">2310.50</Amount>
+    <Note>Deliver to the back door. Portal login for the delivery app: aino.l / Kestrel#Winter2026</Note>
+  </Order>
+</Orders>

@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Checks the course's set-up: where the repository is, the tools, the Maven
+# toolchain for SapMachine 21 and that the repository's tests pass.
+set -uo pipefail
+cd "$(dirname "$0")"
+problems=0
+problem() { echo "✘ $1"; problems=$((problems + 1)); }
+ok() { echo "✔ $1"; }
+
+case "$(pwd)" in
+    /mnt/*) problem "The repository is under /mnt, on the Windows drive. Clone it again in your Linux home directory (set-up guide, step 7)." ;;
+    *) ok "The repository is in the Linux file system: $(pwd)" ;;
+esac
+for tool in git claude java mvn; do
+    if command -v "$tool" > /dev/null; then ok "$tool is installed"; else problem "$tool is not installed (see the set-up guide)"; fi
+done
+if grep -qs '<vendor>SAP</vendor>' "$HOME/.m2/toolchains.xml"; then
+    ok "Maven's toolchain names SapMachine"
+else
+    problem "Maven has no toolchain for SapMachine 21. Run ./setup-toolchain"
+fi
+if [ "$problems" -eq 0 ]; then
+    echo "Running the repository's tests (the first run downloads Maven's packages)..."
+    if mvn -q test > target-build.log 2>&1; then
+        ok "The tests pass"
+    else
+        problem "The tests failed. Run mvn test to see why."
+    fi
+    rm -f target-build.log
+fi
+if [ "$problems" -eq 0 ]; then echo "set-up OK"; else exit 1; fi

@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Points Maven at SapMachine 21 by writing ~/.m2/toolchains.xml, so that the
+# tests run on SAP Cloud Integration's JDK whatever JDK runs Maven.
+set -euo pipefail
+file="$HOME/.m2/toolchains.xml"
+if [ -f "$file" ]; then
+    if grep -q '<vendor>SAP</vendor>' "$file"; then
+        echo "$file already names SapMachine; nothing to do."
+    else
+        echo "$file exists but names no SapMachine. Add a JDK toolchain with version 21 and vendor SAP to it by hand."
+        exit 1
+    fi
+    exit 0
+fi
+home=$(ls -d /usr/lib/jvm/sapmachine-21* 2>/dev/null | head -1 || true)
+if [ -z "$home" ] || [ ! -x "$home/bin/java" ]; then
+    echo "SapMachine 21 was not found under /usr/lib/jvm. Install it as the set-up guide's step 6 shows."
+    exit 1
+fi
+mkdir -p "$HOME/.m2"
+cat > "$file" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<toolchains>
+  <toolchain>
+    <type>jdk</type>
+    <provides>
+      <version>21</version>
+      <vendor>SAP</vendor>
+    </provides>
+    <configuration>
+      <jdkHome>$home</jdkHome>
+    </configuration>
+  </toolchain>
+</toolchains>
+XML
+echo "Wrote $file for $home."

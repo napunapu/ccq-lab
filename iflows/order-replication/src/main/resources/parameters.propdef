@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<parameters>
+  <parameter><name>ReceiverAddress</name><type>xsd:string</type><isRequired>true</isRequired></parameter>
+  <parameter><name>ReceiverTimeout</name><type>xsd:integer</type><isRequired>true</isRequired></parameter>
+  <parameter><name>ReceiverCredential</name><type>xsd:string</type><isRequired>true</isRequired></parameter>
+  <parameter><name>AlertRecipient</name><type>xsd:string</type><isRequired>true</isRequired></parameter>
+</parameters>

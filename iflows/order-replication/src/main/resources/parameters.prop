@@ -1,0 +1,5 @@
+#Externalised parameters of Order Replication (synthetic)
+ReceiverAddress=https://erp.kestrel.example/api/orders
+ReceiverTimeout=30000
+ReceiverCredential=KESTREL_ERP_TECHNICAL_USER
+AlertRecipient=integration-alerts@kestrel.example

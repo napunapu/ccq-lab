@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic and simplified: the shape of an exported SAP Cloud Integration
+     flow for the course's labs, not a flow to deploy. -->
+<bpmn2:definitions xmlns:bpmn2="http://www.omg.org/spec/BPMN/20100524/MODEL"
+                   xmlns:ifl="http:///com.sap.ifl.model/Ifl.xsd"
+                   id="Definitions_OrderReplication">
+  <bpmn2:collaboration id="Collaboration_1" name="Order Replication">
+    <bpmn2:participant id="Participant_Webshop" ifl:type="EndpointSender" name="Webshop"/>
+    <bpmn2:participant id="Participant_ERP" ifl:type="EndpointRecevier" name="ERP"/>
+    <bpmn2:participant id="Participant_Mail" ifl:type="EndpointRecevier" name="AlertMail"/>
+    <bpmn2:participant id="Participant_Process" ifl:type="IntegrationProcess" name="Integration Process" processRef="Process_1"/>
+    <bpmn2:messageFlow id="MessageFlow_In" name="HTTPS" sourceRef="Participant_Webshop" targetRef="StartEvent_1">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTPS</value></ifl:property>
+        <ifl:property><key>urlPath</key><value>/kestrel/orders</value></ifl:property>
+        <ifl:property><key>senderAuthType</key><value>RoleBased</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+    <bpmn2:messageFlow id="MessageFlow_ERP" name="HTTP" sourceRef="ServiceTask_CallERP" targetRef="Participant_ERP">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>HTTP</value></ifl:property>
+        <ifl:property><key>httpAddressWithoutQuery</key><value>{{ReceiverAddress}}</value></ifl:property>
+        <ifl:property><key>httpMethod</key><value>POST</value></ifl:property>
+        <ifl:property><key>authenticationMethod</key><value>Basic</value></ifl:property>
+        <ifl:property><key>credentialName</key><value>{{ReceiverCredential}}</value></ifl:property>
+        <ifl:property><key>httpRequestTimeout</key><value>{{ReceiverTimeout}}</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+    <bpmn2:messageFlow id="MessageFlow_Alert" name="Mail" sourceRef="ServiceTask_SendAlert" targetRef="Participant_Mail">
+      <bpmn2:extensionElements>
+        <ifl:property><key>ComponentType</key><value>Mail</value></ifl:property>
+        <ifl:property><key>to</key><value>{{AlertRecipient}}</value></ifl:property>
+        <ifl:property><key>subject</key><value>Order Replication failed: ${property.SAP_MessageProcessingLogID}</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:messageFlow>
+  </bpmn2:collaboration>
+  <bpmn2:process id="Process_1" name="Integration Process">
+    <bpmn2:startEvent id="StartEvent_1" name="Start"/>
+    <bpmn2:callActivity id="CallActivity_Priority" name="Set Order Priority">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Script</value></ifl:property>
+        <ifl:property><key>subActivityType</key><value>GroovyScript</value></ifl:property>
+        <ifl:property><key>script</key><value>SetOrderPriority.groovy</value></ifl:property>
+        <ifl:property><key>scriptFunction</key><value>processData</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:callActivity>
+    <bpmn2:callActivity id="CallActivity_Headers" name="Set ERP Headers">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>Enricher</value></ifl:property>
+        <ifl:property><key>headerTable</key><value>&lt;row&gt;&lt;cell&gt;X-Priority&lt;/cell&gt;&lt;cell&gt;${header.OrderPriority}&lt;/cell&gt;&lt;/row&gt;</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:callActivity>
+    <bpmn2:serviceTask id="ServiceTask_CallERP" name="Send to ERP">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>ExternalCall</value></ifl:property>
+      </bpmn2:extensionElements>
+    </bpmn2:serviceTask>
+    <bpmn2:endEvent id="EndEvent_1" name="End"/>
+    <bpmn2:sequenceFlow id="Flow_1" sourceRef="StartEvent_1" targetRef="CallActivity_Priority"/>
+    <bpmn2:sequenceFlow id="Flow_2" sourceRef="CallActivity_Priority" targetRef="CallActivity_Headers"/>
+    <bpmn2:sequenceFlow id="Flow_3" sourceRef="CallActivity_Headers" targetRef="ServiceTask_CallERP"/>
+    <bpmn2:sequenceFlow id="Flow_4" sourceRef="ServiceTask_CallERP" targetRef="EndEvent_1"/>
+    <bpmn2:subProcess id="SubProcess_Exception" name="Exception Subprocess" triggeredByEvent="true">
+      <bpmn2:extensionElements>
+        <ifl:property><key>activityType</key><value>ErrorEventSubProcessTemplate</value></ifl:property>
+      </bpmn2:extensionElements>
+      <bpmn2:startEvent id="StartEvent_Error" name="Error Start">
+        <bpmn2:errorEventDefinition/>
+      </bpmn2:startEvent>
+      <bpmn2:serviceTask id="ServiceTask_SendAlert" name="Send Alert">
+        <bpmn2:extensionElements>
+          <ifl:property><key>activityType</key><value>Send</value></ifl:property>
+        </bpmn2:extensionElements>
+      </bpmn2:serviceTask>
+      <bpmn2:endEvent id="EndEvent_Error" name="Error End">
+        <bpmn2:errorEventDefinition/>
+      </bpmn2:endEvent>
+      <bpmn2:sequenceFlow id="Flow_E1" sourceRef="StartEvent_Error" targetRef="ServiceTask_SendAlert"/>
+      <bpmn2:sequenceFlow id="Flow_E2" sourceRef="ServiceTask_SendAlert" targetRef="EndEvent_Error"/>
+    </bpmn2:subProcess>
+  </bpmn2:process>
+</bpmn2:definitions>

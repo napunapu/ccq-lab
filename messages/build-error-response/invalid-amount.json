@@ -1,0 +1,4 @@
+{
+  "headers": {"X-Correlation-ID": "c-1002"},
+  "exception": {"kind": "validation", "message": "amount must be positive"}
+}

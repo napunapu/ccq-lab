@@ -1,0 +1,2 @@
+status 400
+{"error": "validation", "message": "amount must be positive", "correlationId": "c-1002"}

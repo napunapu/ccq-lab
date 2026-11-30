@@ -1,0 +1,2 @@
+status 500
+{"error": "backend", "message": "ERP not reachable", "correlationId": "c-1004"}

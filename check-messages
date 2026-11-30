@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Runs a script on its prepared messages and compares the output with the
+# expected outputs a person wrote: ./check-messages set-order-priority
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ $# -ne 1 ]; then
+    echo "Usage: ./check-messages <script>, one of: $(ls messages | grep -v synthetic | tr '\n' ' ')"
+    exit 2
+fi
+rm -f target/lab-check.txt
+if ! mvn -q test -Dtest=lab.MessageCheck -Dlab.cases="$1" -Dsurefire.failIfNoSpecifiedTests=false > target-build.log 2>&1; then
+    echo "The build failed, so the messages were not checked. Run mvn test to see why."
+    rm -f target-build.log
+    exit 1
+fi
+rm -f target-build.log
+grep -v '^RESULT' target/lab-check.txt
+grep -q '^RESULT ok' target/lab-check.txt

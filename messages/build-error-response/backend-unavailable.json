@@ -1,0 +1,4 @@
+{
+  "headers": {"X-Correlation-ID": "c-1004"},
+  "exception": {"kind": "unavailable", "message": "ERP not reachable"}
+}

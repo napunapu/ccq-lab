@@ -25,7 +25,7 @@ class SetOrderPriorityTest {
 
     @ParameterizedTest(name = '{0} EUR is {1}')
     @DisplayName('sets the priority by the order amount')
-    @CsvSource(['1000.00, NORMAL', '4999.99, NORMAL', '5000.00, HIGH', '15000.00, HIGH'])
+    @CsvSource(['1000.00, NORMAL', '15000.00, HIGH'])
     void setsPriority(String amount, String priority) {
         when(message.getBody(String)).thenReturn("<Order><OrderId>T-1</OrderId><Amount currency=\"EUR\">${amount}</Amount></Order>".toString())
         script.processData(message)

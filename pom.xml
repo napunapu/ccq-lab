@@ -15,6 +15,8 @@
     <groovy.version>2.4.21</groovy.version>
     <groovy.target.bytecode>1.8</groovy.target.bytecode>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- The Java test stubs (src/test/java) -->
+    <maven.compiler.release>${java.version}</maven.compiler.release>
     <junit.version>6.1.3</junit.version>
     <mockito.version>5.24.0</mockito.version>
     <!-- Set by check-messages and check-synthetic; empty for a plain mvn test -->
@@ -104,6 +106,25 @@
 
   <build>
     <plugins>
+      <!-- Pinned, as Maven 3.8 (Ubuntu's) would otherwise pick versions that
+           compile for Java 5 -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.14.1</version>
+        <configuration>
+          <!-- javac of SapMachine 21, whatever JDK runs Maven -->
+          <jdkToolchain>
+            <version>${java.version}</version>
+            <vendor>SAP</vendor>
+          </jdkToolchain>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.codehaus.gmavenplus</groupId>
         <artifactId>gmavenplus-plugin</artifactId>

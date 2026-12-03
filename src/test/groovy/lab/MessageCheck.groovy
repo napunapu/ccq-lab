@@ -5,9 +5,10 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty
 
 /**
- * The lab's message check (./check-messages <script>): runs a script on each prepared message in
- * messages/<script>/ and compares its output with the expected output that a person wrote in
- * <message>.expected. Writes its report to target/lab-check.txt; the test itself never fails.
+ * The lab's message check (./check-messages <script or mapping>): runs a script, or an XSLT
+ * mapping of src/main/xslt/, on each prepared message in messages/<name>/ and compares its output
+ * with the expected output that a person wrote in <message>.expected. Writes its report to
+ * target/lab-check.txt; the test itself never fails.
  */
 class MessageCheck {
 
@@ -23,8 +24,9 @@ class MessageCheck {
     static List<String> run(String cases) {
         def dir = new File("messages/${cases}")
         def scriptFile = new File("src/main/groovy/${cases.split('-').collect { it.capitalize() }.join()}.groovy")
-        if (!dir.isDirectory() || !scriptFile.isFile()) {
-            return ["No messages or script for \"${cases}\".".toString(), 'RESULT fail']
+        def mappingFile = Xslt.mapping(cases)
+        if (!dir.isDirectory() || !(scriptFile.isFile() || mappingFile.isFile())) {
+            return ["No messages, script or mapping for \"${cases}\".".toString(), 'RESULT fail']
         }
         def inputs = dir.listFiles().findAll { it.name ==~ /.+\.(xml|json)/ }.sort { it.name }
         def lines = []
@@ -37,11 +39,19 @@ class MessageCheck {
                 continue
             }
             def differences
-            try {
-                def script = new GroovyShell(new Binding()).parse(scriptFile)
-                differences = compare(cases, run(cases, script, input), expectedFile.text.trim())
-            } catch (Throwable e) {
-                differences = ["the script failed: ${e.class.simpleName}: ${e.message}".toString()]
+            if (mappingFile.isFile()) {
+                try {
+                    differences = compareXml(Xslt.transform(mappingFile, input.text), expectedFile.text)
+                } catch (Throwable e) {
+                    differences = ["the mapping failed: ${e.class.simpleName}: ${e.message}".toString()]
+                }
+            } else {
+                try {
+                    def script = new GroovyShell(new Binding()).parse(scriptFile)
+                    differences = compare(cases, run(cases, script, input), expectedFile.text.trim())
+                } catch (Throwable e) {
+                    differences = ["the script failed: ${e.class.simpleName}: ${e.message}".toString()]
+                }
             }
             if (differences) {
                 differences.each { lines << "${name}: ${it}".toString() }
@@ -83,6 +93,18 @@ class MessageCheck {
             case 'timeout': return new SocketTimeoutException(given.message as String)
             default: return new ConnectException(given.message as String)
         }
+    }
+
+    /** A mapping's output against the expected XML, white space between elements aside. */
+    static List<String> compareXml(String actual, String expected) {
+        String got = Xslt.normalised(actual)
+        String want = Xslt.normalised(expected)
+        if (got == want) {
+            return []
+        }
+        int at = (0..<Math.min(got.length(), want.length())).find { got[it] != want[it] } ?: Math.min(got.length(), want.length())
+        int from = Math.max(0, at - 30)
+        return ["differs from the expected output at: expected …${want.substring(from, Math.min(want.length(), at + 40))}…, got …${got.substring(from, Math.min(got.length(), at + 40))}…".toString()]
     }
 
     static List<String> compare(String cases, String actual, String expected) {

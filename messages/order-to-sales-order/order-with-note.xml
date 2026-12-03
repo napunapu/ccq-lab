@@ -1,0 +1,11 @@
+<Order>
+  <OrderId>T-1001</OrderId>
+  <OrderDate>2026-11-30</OrderDate>
+  <Customer>
+    <CustomerId>T-101</CustomerId>
+    <Name>Test Customer Two</Name>
+    <Email>test2@kestrel.example</Email>
+  </Customer>
+  <Amount currency="SEK">2499.5</Amount>
+  <Note>Deliver to loading dock 3, behind the main warehouse</Note>
+</Order>

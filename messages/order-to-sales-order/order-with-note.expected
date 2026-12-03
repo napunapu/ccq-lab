@@ -1,0 +1,9 @@
+<SalesOrders>
+  <SalesOrder>
+    <ExternalReference>T-1001</ExternalReference>
+    <DocumentDate>20261130</DocumentDate>
+    <SoldTo>T-101</SoldTo>
+    <NetValue currency="SEK">2499.50</NetValue>
+    <HeaderText>Deliver to loading dock 3, behind the ma</HeaderText>
+  </SalesOrder>
+</SalesOrders>

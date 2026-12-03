@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Runs a script on its prepared messages and compares the output with the
+# Runs a script or an XSLT mapping on its prepared messages and compares the output with the
 # expected outputs a person wrote: ./check-messages set-order-priority
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ $# -ne 1 ]; then
-    echo "Usage: ./check-messages <script>, one of: $(ls messages | grep -v synthetic | tr '\n' ' ')"
+    echo "Usage: ./check-messages <script or mapping>, one of: $(ls messages | grep -v synthetic | tr '\n' ' ')"
     exit 2
 fi
 rm -f target/lab-check.txt

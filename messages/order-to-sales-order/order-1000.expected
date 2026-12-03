@@ -1,0 +1,8 @@
+<SalesOrders>
+  <SalesOrder>
+    <ExternalReference>T-1000</ExternalReference>
+    <DocumentDate>20261102</DocumentDate>
+    <SoldTo>T-100</SoldTo>
+    <NetValue currency="EUR">1000.00</NetValue>
+  </SalesOrder>
+</SalesOrders>

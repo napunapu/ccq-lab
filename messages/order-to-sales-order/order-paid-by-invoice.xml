@@ -1,0 +1,14 @@
+<Order>
+  <OrderId>T-1002</OrderId>
+  <OrderDate>2026-12-01</OrderDate>
+  <Customer>
+    <CustomerId>T-102</CustomerId>
+    <Name>Test Customer Three</Name>
+    <Email>test3@kestrel.example</Email>
+  </Customer>
+  <Amount currency="EUR">640.00</Amount>
+  <Payment>
+    <Method>invoice</Method>
+    <Iban>XX00 TEST 0000 0000 0000 00</Iban>
+  </Payment>
+</Order>

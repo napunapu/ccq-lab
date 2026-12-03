@@ -6,8 +6,8 @@ import net.sf.saxon.s9api.Processor
 import net.sf.saxon.s9api.Serializer
 
 /**
- * Runs an XSLT mapping of src/main/xslt/ on a message with Saxon-HE 12, the open-source edition of
- * the Saxon library that SAP Cloud Integration's patch notes name.
+ * Runs an XSLT mapping of src/main/xslt/ on a message with Saxon-HE 9.9.1, the open-source edition
+ * of the Saxon-EE 9.9.1 that SAP Cloud Integration's runtime reports.
  */
 class Xslt {
 

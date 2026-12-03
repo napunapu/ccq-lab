@@ -45,14 +45,14 @@ are in the course; set it up as the course's lab set-up guide shows.
 
 WSL2 on Windows 11 (or Linux), Git, Maven, SapMachine 21 and Claude
 Code. The tests run on SAP Cloud Integration's runtime versions: Java 21
-and Groovy 2.4.21. The mapping runs on Saxon-HE 12, the open-source
-edition of the Saxon library that SAP's patch notes name, in XSLT 3.0 as
-the XSLT Mapping step runs from version 1.2. SAP's `script.api` and
-`generic.api` come from Maven Central under the SAP Developer License
-Agreement 3.0, which you accept by downloading them; this repository
-never contains them. The test sources include minimal stand-ins for two
-Camel 2 classes and use the JavaBeans Activation Framework, as SAP's
-`Message` interface refers to them.
+and Groovy 2.4.21. The mapping runs in XSLT 3.0, as the XSLT Mapping
+step does from its version 1.2, on Saxon-HE 9.9.1, the open-source
+edition of the Saxon-EE 9.9.1 that the runtime reports. SAP's
+`script.api` and `generic.api` come from Maven Central under the SAP
+Developer License Agreement 3.0, which you accept by downloading them;
+this repository never contains them. The test sources include minimal
+stand-ins for two Camel 2 classes and use the JavaBeans Activation
+Framework, as SAP's `Message` interface refers to them.
 
 ## Licence
 

@@ -72,12 +72,13 @@
       <version>1.2.2</version>
       <scope>test</scope>
     </dependency>
-    <!-- Saxon 12, the XSLT library SAP Cloud Integration's patch notes name;
-         its open-source edition runs the lab's XSLT 3.0 mappings -->
+    <!-- SAP Cloud Integration's runtime reports Saxon-EE 9.9.1.6; the
+         open-source edition of the same version runs the lab's XSLT 3.0
+         mappings -->
     <dependency>
       <groupId>net.sf.saxon</groupId>
       <artifactId>Saxon-HE</artifactId>
-      <version>12.10</version>
+      <version>9.9.1-6</version>
       <scope>test</scope>
     </dependency>
     <dependency>

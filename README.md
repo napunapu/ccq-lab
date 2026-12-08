@@ -27,10 +27,21 @@ are in the course; set it up as the course's lab set-up guide shows.
 - `./setup-toolchain`: points Maven at SapMachine 21 in
   `~/.m2/toolchains.xml`
 - `./check-setup`: checks the set-up and runs the tests
-- `./check-messages <script or mapping>`: runs a script or a mapping on
-  its prepared messages, such as `./check-messages set-order-priority`
-  or `./check-messages order-to-sales-order`, and compares the output
-  with the expected outputs
+- `./check-messages <script or mapping> [branch]`: runs a script or a
+  mapping on its prepared messages, such as `./check-messages
+  set-order-priority` or `./check-messages order-to-sales-order`, and
+  compares the output with the expected outputs. With a branch, such as
+  `./check-messages set-order-priority lab/first-task`, it checks that
+  branch's version against this folder's expected outputs without
+  switching to it
+- `./lab-reset <lab> [part]`: puts a lab back to where it, or one of
+  its parts, starts, such as `./lab-reset first-task 2`; run it without
+  arguments to see the labs. It changes only the lab's own files and
+  branches: it throws away their uncommitted changes and switches to
+  the branch the part starts on. For the whole lab or its first part it
+  also deletes the lab's new files and takes your commits for the lab
+  off the top of `main`; a later part keeps the expected outputs you
+  wrote in the earlier ones
 - `./check-synthetic <file>`: checks that a synthetic order sample is
   valid against the schema and holds no value from `client-folder/`
 - `mvn test`: the unit tests

@@ -1,0 +1,183 @@
+#!/usr/bin/env bash
+# Puts a lab back to where it, or one of its parts, starts: ./lab-reset <lab> [part]
+#
+# It changes only the lab's own files and branches. It throws away their changes that are not
+# committed and switches to the branch the part starts on. For the whole lab or its first part it
+# also deletes the lab's new files that Git does not track yet, and takes your commits for the lab
+# off the top of main; the labs build on one another in main, so a commit of another lab above them
+# stops it there. Later parts keep the files you wrote in the earlier ones.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+usage() {
+    echo "Usage: ./lab-reset <lab> [part], where the lab is one of:"
+    echo "  first-task (parts 1 to 3), groovy-with-a-test, checking-the-result (parts 1 to 4),"
+    echo "  xslt-with-a-test, explaining-an-iflow"
+    exit 2
+}
+[ $# -ge 1 ] && [ $# -le 2 ] || usage
+branch=""
+case "$1" in
+    first-task)
+        files=(src/main/groovy/SetOrderPriority.groovy src/test/groovy/SetOrderPriorityTest.groovy
+            messages/set-order-priority)
+        parts=3
+        ;;
+    groovy-with-a-test)
+        files=(src/main/groovy/ValidateCustomerRequest.groovy src/test/groovy/ValidateCustomerRequestTest.groovy
+            messages/validate-customer-request)
+        parts=1
+        ;;
+    checking-the-result)
+        files=(src/main/groovy/BuildErrorResponse.groovy src/test/groovy/BuildErrorResponseTest.groovy
+            messages/build-error-response)
+        branch=lab/check-result
+        parts=4
+        ;;
+    xslt-with-a-test)
+        files=(src/main/xslt/OrderToSalesOrder.xsl src/test/groovy/OrderToSalesOrderTest.groovy
+            messages/order-to-sales-order)
+        parts=1
+        ;;
+    explaining-an-iflow)
+        files=(notes/order-replication.md iflows/order-replication)
+        parts=1
+        ;;
+    *) usage ;;
+esac
+part=${2:-1}
+[[ "$part" =~ ^[0-9]+$ ]] && [ "$part" -ge 1 ] && [ "$part" -le "$parts" ] || usage
+
+# Whether a path is one of the lab's files or inside one of its folders.
+in_lab() {
+    local file
+    for file in "${files[@]}"; do
+        if [[ "$1" == "$file" || "$1" == "$file"/* ]]; then
+            return 0
+        fi
+    done
+    return 1
+}
+
+# The paths read from standard input that are not the lab's.
+outside_lab() {
+    local path
+    while read -r path; do
+        if [ -n "$path" ] && ! in_lab "$path"; then
+            echo "$path"
+        fi
+    done
+}
+
+# Changes to other files would be lost or would stop a switch, so they stop the reset before it starts.
+others=$(git status --porcelain --untracked-files=no | cut -c4- | outside_lab)
+if [ -n "$others" ]; then
+    echo "Nothing was changed: these files outside the lab have changes that are not committed:"
+    echo "$others" | sed 's/^/  /'
+    echo "Commit them, or undo them with git restore followed by the file's path, and run this again."
+    exit 1
+fi
+
+# The lab's files as the branch you are on has them; new files too for the lab's start.
+for file in "${files[@]}"; do
+    if [ -n "$(git ls-files -- "$file")" ]; then
+        git restore --staged --worktree -- "$file"
+    fi
+done
+if [ "$part" -eq 1 ]; then
+    git clean -fdq -- "${files[@]}"
+    echo "Threw away the changes to the lab's files that were not committed, and its new files."
+else
+    echo "Threw away the changes to the lab's files that were not committed; your new files were kept."
+fi
+if [ "$(git branch --show-current)" != main ]; then
+    git switch -q main
+    echo "Switched to main."
+fi
+
+# A later part starts with the expected outputs you wrote in the earlier ones, so those that the
+# commits about to be taken away added are kept aside, to be put back as files Git does not track.
+kept=$(mktemp -d)
+trap 'rm -rf "$kept"' EXIT
+keep=$([ "$part" -gt 1 ] && echo yes || echo no)
+keep_added() {
+    [ "$keep" = yes ] || return 0
+    local path
+    git diff --name-only --diff-filter=A "$1" "$2" -- messages | while read -r path; do
+        if in_lab "$path" && [ ! -e "$kept/$path" ]; then
+            mkdir -p "$kept/$(dirname "$path")"
+            git show "$2:$path" > "$kept/$path"
+        fi
+    done
+}
+
+# Takes the lab's commits off the top of main: a commit, or a merge, that is not in the course's main
+# and changed only the lab's files.
+drop_from_main() {
+    if ! git rev-parse --verify -q origin/main > /dev/null; then
+        echo "Your commits were kept: this folder has no origin/main to compare main with."
+        return
+    fi
+    local dropped=0
+    while ! git merge-base --is-ancestor main origin/main \
+            && [ -z "$(git diff --name-only main^1 main | outside_lab)" ]; do
+        keep_added main^1 main
+        git reset -q --hard main^1
+        dropped=$((dropped + 1))
+    done
+    if [ "$dropped" -gt 0 ]; then
+        echo "Took $dropped of your commits for this lab off main."
+    fi
+    if [ -n "$(git log --format=%h origin/main..main -- "${files[@]}")" ]; then
+        echo "Some of your commits for this lab were kept, as commits of another lab are above them in main."
+    fi
+}
+
+# Puts the lab's branch back as the course has it, without your commits on it.
+reset_branch() {
+    if git rev-parse --verify -q "refs/heads/$branch" > /dev/null \
+            && [ "$(git rev-parse "$branch")" != "$(git rev-parse "origin/$branch")" ]; then
+        keep_added "origin/$branch" "$branch"
+        git branch -q -f "$branch" "origin/$branch"
+        echo "Put the branch $branch back as the course has it."
+    fi
+}
+
+case "$1:$part" in
+    first-task:1 | groovy-with-a-test:1 | xslt-with-a-test:1 | explaining-an-iflow:1)
+        drop_from_main
+        ;;
+    checking-the-result:1 | checking-the-result:2)
+        drop_from_main
+        reset_branch
+        ;;
+    checking-the-result:3)
+        drop_from_main
+        reset_branch
+        git switch -q "$branch"
+        echo "Switched to $branch."
+        ;;
+    checking-the-result:4)
+        # The expected output is in your commit on the branch, which the merge brings to main.
+        keep=no
+        drop_from_main
+        git switch -q "$branch"
+        echo "Switched to $branch."
+        ;;
+esac
+
+if [ -n "$(ls -A "$kept")" ]; then
+    (cd "$kept" && find . -type f) | while read -r path; do
+        path=${path#./}
+        if [ ! -e "$path" ]; then
+            mkdir -p "$(dirname "$path")"
+            cp "$kept/$path" "$path"
+            echo "Kept your $path."
+        fi
+    done
+fi
+if [ "$part" -gt 1 ]; then
+    echo "The lab is ready to start from part $part. Run git status to see it."
+else
+    echo "The lab is ready to start. Run git status to see it."
+fi

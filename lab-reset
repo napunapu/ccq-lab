@@ -12,7 +12,7 @@ cd "$(dirname "$0")"
 usage() {
     echo "Usage: ./lab-reset <lab> [part], where the lab is one of:"
     echo "  first-task (parts 1 to 3), groovy-with-a-test, checking-the-result (parts 1 to 4),"
-    echo "  xslt-with-a-test, explaining-an-iflow"
+    echo "  xslt-with-a-test (parts 1 and 2), explaining-an-iflow"
     exit 2
 }
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
@@ -37,7 +37,7 @@ case "$1" in
     xslt-with-a-test)
         files=(src/main/xslt/OrderToSalesOrder.xsl src/test/groovy/OrderToSalesOrderTest.groovy
             messages/order-to-sales-order)
-        parts=1
+        parts=2
         ;;
     explaining-an-iflow)
         files=(notes/order-replication.md iflows/order-replication)
@@ -144,7 +144,7 @@ reset_branch() {
 }
 
 case "$1:$part" in
-    first-task:1 | groovy-with-a-test:1 | xslt-with-a-test:1 | explaining-an-iflow:1)
+    first-task:1 | groovy-with-a-test:1 | xslt-with-a-test:1 | xslt-with-a-test:2 | explaining-an-iflow:1)
         drop_from_main
         ;;
     checking-the-result:1 | checking-the-result:2)

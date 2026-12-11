@@ -33,9 +33,9 @@ are in the course; set it up as the course's lab set-up guide shows.
   mapping on its prepared messages, such as `./check-messages
   set-order-priority` or `./check-messages order-to-sales-order`, and
   compares the output with the expected outputs. With a branch, such as
-  `./check-messages set-order-priority lab/first-task`, it checks that
-  branch's version against this folder's expected outputs without
-  switching to it
+  `./check-messages set-order-priority lab/first-colleagues-change`, it
+  checks that branch's version against this folder's expected outputs
+  without switching to it
 - `./lab-reset <lab> [part]`: puts a lab back to where it, or one of
   its parts, starts, such as `./lab-reset first-task 2`; run it without
   arguments to see the labs. It changes only the lab's own files and
@@ -51,7 +51,7 @@ are in the course; set it up as the course's lab set-up guide shows.
 ## Branches
 
 - `main`: where the labs start
-- `lab/first-task` and `lab/check-result`: changes prepared for two
+- `lab/first-colleagues-change` and `lab/check-result`: changes prepared for two
   labs, made as if by an earlier Claude Code session
 
 ## Requirements

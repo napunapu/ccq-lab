@@ -2,7 +2,7 @@
 # Runs a script or an XSLT mapping on its prepared messages and compares the output with the
 # expected outputs a person wrote: ./check-messages set-order-priority
 # With a branch, it checks that branch's version of the script against the messages and expected
-# outputs in this folder, without switching to it: ./check-messages set-order-priority lab/first-task
+# outputs in this folder, without switching to it: ./check-messages set-order-priority lab/first-colleagues-change
 set -euo pipefail
 cd "$(dirname "$0")"
 if [ $# -lt 1 ] || [ $# -gt 2 ] || [ ! -d "messages/$1" ]; then

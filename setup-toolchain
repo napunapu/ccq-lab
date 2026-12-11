@@ -1,7 +1,24 @@
 #!/usr/bin/env bash
 # Points Maven at SapMachine 21 by writing ~/.m2/toolchains.xml, so that the
-# tests run on SAP Cloud Integration's JDK whatever JDK runs Maven.
+# tests run on SAP Cloud Integration's JDK whatever JDK runs Maven, and quiets
+# a warning that Maven itself prints on a JDK of version 24 or later.
 set -euo pipefail
+cd "$(dirname "$0")"
+
+# Ubuntu's Maven uses an old library that calls a method JDK 24 and later warn about on every run.
+# Where Maven runs on such a JDK, .mvn/jvm.config, which Git ignores, allows the call so that the
+# warning goes; older JDKs do not know the option and would not start with it.
+java_cmd=${JAVA_HOME:+$JAVA_HOME/bin/java}
+java_cmd=${java_cmd:-java}
+feature=$("$java_cmd" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.specification.version = //p')
+if [ "${feature%%.*}" -ge 24 ] 2>/dev/null; then
+    if ! grep -qs -- '--sun-misc-unsafe-memory-access=allow' .mvn/jvm.config; then
+        mkdir -p .mvn
+        echo '--sun-misc-unsafe-memory-access=allow' >> .mvn/jvm.config
+        echo "Wrote .mvn/jvm.config, which stops Maven's warning about sun.misc.Unsafe on Java $feature."
+    fi
+fi
+
 file="$HOME/.m2/toolchains.xml"
 if [ -f "$file" ]; then
     if grep -q '<vendor>SAP</vendor>' "$file"; then

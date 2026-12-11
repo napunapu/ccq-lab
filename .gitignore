@@ -1,3 +1,4 @@
 target/
 my-clients/
 target-build.log
+.mvn/jvm.config

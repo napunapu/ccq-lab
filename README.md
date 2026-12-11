@@ -25,7 +25,9 @@ are in the course; set it up as the course's lab set-up guide shows.
 ## Commands
 
 - `./setup-toolchain`: points Maven at SapMachine 21 in
-  `~/.m2/toolchains.xml`
+  `~/.m2/toolchains.xml` and, where Maven runs on Java 24 or later,
+  writes `.mvn/jvm.config`, which Git ignores, so that Maven does not
+  warn about `sun.misc.Unsafe` on every run
 - `./check-setup`: checks the set-up and runs the tests
 - `./check-messages <script or mapping> [branch]`: runs a script or a
   mapping on its prepared messages, such as `./check-messages

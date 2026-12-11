@@ -19,6 +19,10 @@ if grep -qs '<vendor>SAP</vendor>' "$HOME/.m2/toolchains.xml"; then
 else
     problem "Maven has no toolchain for SapMachine 21. Run ./setup-toolchain"
 fi
+feature=$("${JAVA_HOME:+$JAVA_HOME/bin/}java" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.specification.version = //p')
+if [ "${feature%%.*}" -ge 24 ] 2>/dev/null && ! grep -qs -- '--sun-misc-unsafe-memory-access' .mvn/jvm.config; then
+    problem "Maven runs on Java $feature and prints a warning about sun.misc.Unsafe. Run ./setup-toolchain"
+fi
 if [ "$problems" -eq 0 ]; then
     echo "Running the repository's tests (the first run downloads Maven's packages)..."
     if mvn -q test > target-build.log 2>&1; then

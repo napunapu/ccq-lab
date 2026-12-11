@@ -31,7 +31,7 @@ case "$1" in
     checking-the-result)
         files=(src/main/groovy/BuildErrorResponse.groovy src/test/groovy/BuildErrorResponseTest.groovy
             messages/build-error-response)
-        branch=lab/check-result
+        branch=lab/colleague-error-response
         parts=4
         ;;
     xslt-with-a-test)

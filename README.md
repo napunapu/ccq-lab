@@ -51,8 +51,9 @@ are in the course; set it up as the course's lab set-up guide shows.
 ## Branches
 
 - `main`: where the labs start
-- `lab/first-colleagues-change` and `lab/check-result`: changes prepared for two
-  labs, made as if by an earlier Claude Code session
+- `lab/first-colleagues-change` and `lab/colleague-error-response`:
+  changes prepared for two labs, made as if by an earlier Claude Code
+  session
 
 ## Requirements
 

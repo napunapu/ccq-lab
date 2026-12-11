@@ -17,6 +17,12 @@ if [ "${feature%%.*}" -ge 24 ] 2>/dev/null; then
         echo '--sun-misc-unsafe-memory-access=allow' >> .mvn/jvm.config
         echo "Wrote .mvn/jvm.config, which stops Maven's warning about sun.misc.Unsafe on Java $feature."
     fi
+    # Ignored on every branch, the lab branches included, whose .gitignore is older than this file
+    exclude=$(git rev-parse --git-path info/exclude)
+    if ! grep -qsx '/.mvn/jvm.config' "$exclude"; then
+        mkdir -p "$(dirname "$exclude")"
+        echo '/.mvn/jvm.config' >> "$exclude"
+    fi
 fi
 
 file="$HOME/.m2/toolchains.xml"

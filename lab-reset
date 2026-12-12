@@ -88,6 +88,14 @@ if [ -n "$others" ]; then
     exit 1
 fi
 
+# A later part keeps your new files, also those you added with git add but did not commit: they are
+# taken out of the index first, so that the restore below leaves them as files Git does not track.
+if [ "$part" -gt 1 ]; then
+    git diff --cached --name-only --diff-filter=A -- "${files[@]}" | while read -r path; do
+        git restore --staged -- "$path"
+    done
+fi
+
 # The lab's files as the branch you are on has them; new files too for the lab's start.
 for file in "${files[@]}"; do
     if [ -n "$(git ls-files -- "$file")" ]; then

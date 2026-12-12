@@ -12,7 +12,8 @@ cd "$(dirname "$0")"
 usage() {
     echo "Usage: ./lab-reset <lab> [part], where the lab is one of:"
     echo "  first-task (parts 1 to 3), groovy-with-a-test, checking-the-result (parts 1 to 4),"
-    echo "  xslt-with-a-test (parts 1 and 2), explaining-an-iflow"
+    echo "  xslt-with-a-test (parts 1 and 2), explaining-an-iflow (parts 1 and 2), client-material,"
+    echo "  permissions"
     exit 2
 }
 [ $# -ge 1 ] && [ $# -le 2 ] || usage
@@ -41,6 +42,15 @@ case "$1" in
         ;;
     explaining-an-iflow)
         files=(notes/order-replication.md iflows/order-replication)
+        parts=2
+        ;;
+    client-material)
+        files=(messages/synthetic/orders-sample.xml)
+        parts=1
+        ;;
+    permissions)
+        # Git ignores both, so the reset deletes them itself.
+        files=(my-clients .claude/settings.local.json)
         parts=1
         ;;
     *) usage ;;
@@ -89,6 +99,14 @@ if [ "$part" -eq 1 ]; then
     echo "Threw away the changes to the lab's files that were not committed, and its new files."
 else
     echo "Threw away the changes to the lab's files that were not committed; your new files were kept."
+fi
+if [ "$1" = permissions ]; then
+    for file in "${files[@]}"; do
+        if [ -e "$file" ]; then
+            rm -rf -- "$file"
+            echo "Deleted $file."
+        fi
+    done
 fi
 if [ "$(git branch --show-current)" != main ]; then
     git switch -q main
@@ -144,7 +162,8 @@ reset_branch() {
 }
 
 case "$1:$part" in
-    first-task:1 | groovy-with-a-test:1 | xslt-with-a-test:1 | xslt-with-a-test:2 | explaining-an-iflow:1)
+    first-task:1 | groovy-with-a-test:1 | xslt-with-a-test:1 | xslt-with-a-test:2 | explaining-an-iflow:1 | explaining-an-iflow:2 \
+        | client-material:1)
         drop_from_main
         ;;
     checking-the-result:1 | checking-the-result:2)

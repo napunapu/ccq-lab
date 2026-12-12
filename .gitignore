@@ -2,3 +2,4 @@ target/
 my-clients/
 target-build.log
 .mvn/jvm.config
+.claude/settings.local.json

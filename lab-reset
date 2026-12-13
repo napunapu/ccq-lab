@@ -204,7 +204,7 @@ if [ -n "$(ls -A "$kept")" ]; then
     done
 fi
 if [ "$part" -gt 1 ]; then
-    echo "The lab is ready to start from part $part. Run git status to see it."
+    echo "The lab is ready to start from part $part."
 else
-    echo "The lab is ready to start. Run git status to see it."
+    echo "The lab is ready to start."
 fi

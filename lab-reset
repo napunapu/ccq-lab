@@ -203,6 +203,12 @@ if [ -n "$(ls -A "$kept")" ]; then
         fi
     done
 fi
+# Maven on Java 24 or later warns about sun.misc.Unsafe unless setup-toolchain has written
+# .mvn/jvm.config, which Git ignores and a fresh clone lacks.
+feature=$("${JAVA_HOME:+$JAVA_HOME/bin/}java" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.specification.version = //p')
+if [ "${feature%%.*}" -ge 24 ] 2>/dev/null && ! grep -qs -- '--sun-misc-unsafe-memory-access' .mvn/jvm.config; then
+    echo "Maven runs on Java $feature and will print a warning about sun.misc.Unsafe. Run ./setup-toolchain once to stop it."
+fi
 if [ "$part" -gt 1 ]; then
     echo "The lab is ready to start from part $part."
 else
